@@ -36,6 +36,7 @@ export default function AdminLayout({ children }) {
     { name: 'Products', href: '/admin/products', icon: FiFileText },
     { name: 'Blogs', href: '/admin/blogs', icon: FiFileText },
     { name: 'Banners', href: '/admin/banners', icon: FiImage },
+    { name: 'Maajghar Leads', href: '/admin/maajghar-leads', icon: FiFileText },
     { name: 'Settings', href: '/admin/settings', icon: FiSettings },
   ];
 

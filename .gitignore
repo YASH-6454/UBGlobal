@@ -26,3 +26,6 @@ Thumbs.db
 
 # Secret-scrubbing helper files
 replacements.txt
+
+# Maajghar menu is stored as ciphertext only
+frontend/private/**/*.pdf

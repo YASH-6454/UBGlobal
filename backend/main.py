@@ -47,11 +47,12 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
-from routers import admin, cms, upload
+from routers import admin, cms, upload, maajghar
 
 app.include_router(admin.router)
 app.include_router(cms.router)
 app.include_router(upload.router)
+app.include_router(maajghar.router)
 
 
 @app.get("/health", response_model=HealthResponse)
