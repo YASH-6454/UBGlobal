@@ -30,16 +30,23 @@ footer{border-top:1px solid var(--line);display:flex;justify-content:space-betwe
 .loader{position:fixed;inset:0;z-index:1000;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .3s}.loader[hidden]{display:none!important}.loader video{width:min(100vw,1024px);height:auto;max-height:80vh;background:white}.skip{position:absolute;bottom:max(30px,env(safe-area-inset-bottom));right:24px;color:#6e5143;background:#fff;border:1px solid #e7d9d0;padding:10px 16px;border-radius:30px;font-size:14px}
 @media(max-width:780px){.shell{padding:15px 19px 0}header{padding:0 0 13px}.brand{width:117px}header a{font-size:13px}main{display:flex;flex-direction:column;gap:22px;align-items:stretch;min-height:auto;padding:24px 0 25px}.intro{padding:0 106px 0 0;min-height:126px}.kicker{font-size:10px;letter-spacing:.11em;white-space:normal}h1{font-size:clamp(31px,7.8vw,43px);margin:8px 0 10px}.intro p{font-size:13px;line-height:1.45;margin:0}.food{position:absolute;right:-1px;top:23px;width:105px;min-height:0;margin:0}.food img{width:115px;max-width:100%}.formcard{max-width:none;padding:24px 20px;border-radius:19px}.formcard:before{margin-bottom:15px}h2{font-size:26px}.subtitle{font-size:14px;margin-bottom:18px}footer{align-items:start;padding:15px 0 22px;line-height:1.5}.note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.loader{display:none!important}}
+header nav{display:flex;align-items:center;gap:18px}
+#language{font:inherit;font-size:16px;padding:8px 10px;background:#fff;color:var(--ink);border:1px solid #d9c5ba;border-radius:8px;min-height:44px;cursor:pointer}
+html:not(:lang(en)) :is(h1,h2,.kicker){letter-spacing:normal;line-height:1.35;font-family:system-ui,sans-serif}
+html:not(:lang(en)) h1 em{font-style:normal}
+@media(max-width:540px){header nav{flex-direction:column-reverse;gap:4px;align-items:end}html:not(:lang(en)) h1{font-size:clamp(23px,6.6vw,32px)}.phone input{padding-right:4px}}
 </style></head>
 <body>
 <div class="loader" id="loader" hidden aria-label="Maajghar opening animation"><video id="opening" muted playsinline preload="metadata" aria-hidden="true" src="/menu-assets/loading.mp4"></video><button class="skip" id="skip" type="button">Skip animation</button></div>
-<div class="shell"><header><img class="brand" src="/menu-assets/logo.webp" alt="Maajghar — Traditional Food Culture of Bharat"><a href="https://www.maajghar.com/" target="_blank" rel="noopener noreferrer">Visit website</a></header>
-<main><section class="intro"><div class="kicker">Tiffin subscription menu</div><h1>Fresh food.<br><em>Just like home.</em></h1><p>Discover Maajghar’s daily tiffins, subscription plans and fresh salads.</p><div class="food"><img src="/menu-assets/tiffin.webp" alt="Maajghar tiffin with rice, roti, vegetables, dal and salad"></div></section>
+<div class="shell"><header><img class="brand" src="/menu-assets/logo.webp" alt="Maajghar — Traditional Food Culture of Bharat"><nav><a href="https://www.maajghar.com/" target="_blank" rel="noopener noreferrer">Visit website</a><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="mr" lang="mr">मराठी</option></select></nav></header>
+<main><section class="intro"><div class="kicker">Tiffin subscription menu</div><h1><span>Fresh food.</span><br><em>Just like home.</em></h1><p>Discover Maajghar’s daily tiffins, subscription plans and fresh salads.</p><div class="food"><img src="/menu-assets/tiffin.webp" alt="Maajghar tiffin with rice, roti, vegetables, dal and salad"></div></section>
 <section class="formcard" aria-labelledby="form-title">
-<div id="entry"><h2 id="form-title">Explore our menu</h2><p class="subtitle">Enter your name and mobile number to view the full menu.</p>
+<div id="entry"><h2 id="form-title">Explore our menu</h2><p class="subtitle">Enter your name, mobile number, building and flat number to view the full menu.</p>
 <noscript><p class="error">Please enable JavaScript to access the menu.</p></noscript><form id="lead-form" method="post" action="/menu" novalidate>
 <label for="name" class="field">Full name</label><input id="name" name="name" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="100" required>
 <label for="mobile" class="field">Mobile number</label><div class="phone"><span>+91</span><input id="mobile" name="mobile" type="tel" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national" maxlength="14" required></div>
+<label for="building" class="field">Building name</label><input id="building" name="building" type="text" maxlength="100" required placeholder="Enter your building name">
+<label for="flat" class="field">Flat number</label><input id="flat" name="flat" type="text" maxlength="30" required placeholder="e.g. A-101">
 <label class="consent"><input type="checkbox" name="marketing" id="marketing"><span>I would like to receive menu updates and offers from Maajghar on WhatsApp. (Optional)</span></label>
 <div class="trap" aria-hidden="true"><label>Leave this blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <p id="error" class="error" role="alert"></p><button class="primary" type="submit" id="submit">View Menu</button><p class="note">Your details are collected to provide menu access and manage your event enquiry. Marketing is optional.</p></form>
@@ -53,21 +60,81 @@ let shown=false;try{shown=sessionStorage.getItem('maajghar-intro')==='1'}catch{}
 function close(){loader.hidden=true;video.pause();try{sessionStorage.setItem('maajghar-intro','1')}catch{}}
 if(!shown&&!matchMedia('(prefers-reduced-motion: reduce)').matches){loader.hidden=false;video.addEventListener('ended',close,{once:true});video.addEventListener('error',close,{once:true});document.getElementById('skip').addEventListener('click',close);video.play().catch(close);setTimeout(close,6200)}
 const form=document.getElementById('lead-form'),submit=document.getElementById('submit'),error=document.getElementById('error'),mobile=document.getElementById('mobile');
-function cleanPhone(v){const d=v.replace(/\D/g,'');return d.length===12&&d.startsWith('91')?d.slice(2):d}
+
+const picker=document.getElementById('language');
+const translations={
+ 'title':['माझघर | टिफ़िन मेन्यू','माझघर | डब्याचा मेनू'],
+ '#skip':['एनिमेशन छोड़ें','अॅनिमेशन वगळा'],
+ 'header a':['वेबसाइट देखें','वेबसाइट पाहा'],
+ '.kicker':['टिफ़िन सदस्यता मेन्यू','डबा वर्गणी योजना व मेनू'],
+ 'h1 span':['ताज़ा खाना।','ताजं जेवण.'],
+ 'h1 em':['बिल्कुल घर जैसा।','अगदी घरच्यासारखं.'],
+ '.intro p':['माझघर के रोज़ के टिफ़िन, सदस्यता योजनाओं और ताज़ा सलाद के बारे में जानें।','माझघरचे रोजचे डबे, वर्गणी योजना आणि ताजे सॅलड यांची माहिती घ्या.'],
+ '#form-title':['हमारा मेन्यू देखें','आमचा मेनू पाहा'],
+ '.subtitle':['पूरा मेन्यू देखने के लिए अपना नाम, मोबाइल नंबर, इमारत का नाम और फ़्लैट नंबर भरें।','संपूर्ण मेनू पाहण्यासाठी तुमचे नाव, मोबाईल क्रमांक, इमारतीचे नाव आणि फ्लॅट क्रमांक भरा.'],
+ '[for=name]':['पूरा नाम','पूर्ण नाव'],
+ '#name@placeholder':['अपना पूरा नाम लिखें','तुमचे पूर्ण नाव लिहा'],
+ '[for=mobile]':['मोबाइल नंबर','मोबाईल क्रमांक'],
+ '#mobile@placeholder':['10 अंकों का नंबर','10 अंकी क्रमांक'],
+ '[for=building]':['इमारत का नाम','इमारतीचे नाव'],
+ '#building@placeholder':['इमारत का नाम लिखें','इमारतीचे नाव लिहा'],
+ '[for=flat]':['फ़्लैट नंबर','फ्लॅट क्रमांक'],
+ '#flat@placeholder':['जैसे A-101','उदा. A-101'],
+ '.consent span':['मुझे WhatsApp पर माझघर के मेन्यू और ऑफ़र की जानकारी चाहिए। (वैकल्पिक)','मला WhatsApp वर माझघरच्या मेनूतील बदल आणि ऑफर यांची माहिती हवी आहे. (ऐच्छिक)'],
+ '#submit':['मेन्यू देखें','मेनू पाहा'],
+ '.note':['मेन्यू दिखाने और कार्यक्रम से जुड़ी आपकी पूछताछ का जवाब देने के लिए हम आपकी जानकारी लेते हैं। प्रचार संदेश पाना वैकल्पिक है।','मेनू दाखवण्यासाठी आणि कार्यक्रमासंबंधी तुमच्या चौकशीला उत्तर देण्यासाठी आम्ही तुमची माहिती घेतो. जाहिरातीचे संदेश मिळवणे ऐच्छिक आहे.'],
+ '#success h2':['धन्यवाद!','धन्यवाद!'],
+ '#success p':['आपकी जानकारी मिल गई है। मेन्यू खुल रहा है।','तुमची माहिती मिळाली आहे. मेनू उघडत आहे.'],
+ '#success a':['पीडीएफ़ मेन्यू खोलें','पीडीएफ मेनू उघडा'],
+ 'footer span':['माझघर · हिरानंदानी फॉर्च्यून सिटी, पनवेल','माझघर · हिरानंदानी फॉर्च्यून सिटी, पनवेल'],
+ '#language@aria-label':['भाषा चुनें','भाषा निवडा'],
+ '#loader@aria-label':['माझघर का एनिमेशन','माझघरचे अॅनिमेशन'],
+ '.brand@alt':['माझघर — भारत की पारंपरिक खाद्य संस्कृति','माझघर — भारताची पारंपरिक खाद्यसंस्कृती'],
+ '.food img@alt':['चावल, रोटी, सब्ज़ी, दाल और सलाद वाला टिफ़िन','भात, पोळी, भाजी, डाळ आणि सॅलड असलेला डबा']
+};
+const fields=Object.entries(translations).map(([key,labels])=>{
+ const [selector,attr]=key.split('@'),el=document.querySelector(selector);
+ return {el,attr,values:[attr?el.getAttribute(attr):el.textContent,...labels]};
+});
+let index=0;
+function translate(){
+ index=picker.selectedIndex;
+ document.documentElement.lang=picker.value;
+ error.textContent='';
+ for(const {el,attr,values} of fields){
+  if(attr)el.setAttribute(attr,values[index]);else el.textContent=values[index];
+ }
+ document.querySelector('#success a').href='/menu/pdf?lang='+picker.value;
+}
+picker.addEventListener('change',translate);
+form.addEventListener('input',()=>{error.textContent=''});
+window.addEventListener('pageshow',()=>{picker.disabled=false;submit.disabled=false;translate()});
+function cleanPhone(v){
+ const d=v.replace(/[०-९]/g,n=>String(n.charCodeAt(0)-2406)).replace(/\D/g,'');
+ return d.length===12&&d.startsWith('91')?d.slice(2):d;
+}
 mobile.addEventListener('input',()=>{mobile.value=cleanPhone(mobile.value).slice(0,10)});
+function warn(id,messages){error.textContent=messages[index];document.getElementById(id).focus()}
 form.addEventListener('submit',async(e)=>{
  e.preventDefault();error.textContent='';
- const data=new FormData(form), name=String(data.get('name')||'').trim(), phone=cleanPhone(String(data.get('mobile')||''));
- if(name.length<2){error.textContent='Please enter your full name.';document.getElementById('name').focus();return}
- if(!/^[6-9]\d{9}$/.test(phone)){error.textContent='Please enter a valid 10-digit Indian mobile number.';mobile.focus();return}
- submit.disabled=true;submit.textContent='Opening menu…';form.setAttribute('aria-busy','true');
+ if(submit.disabled)return;
+ const data=new FormData(form),name=data.get('name').trim(),phone=cleanPhone(data.get('mobile'));
+ const building=data.get('building').trim(),flat=data.get('flat').trim(),language=picker.value;
+ if(name.length<2||!/[\p{L}]/u.test(name))return warn('name',['Enter your full name.','अपना पूरा नाम लिखें।','तुमचे पूर्ण नाव लिहा.']);
+ if(!/^[6-9]\d{9}$/.test(phone))return warn('mobile',['Enter a valid 10-digit Indian mobile number.','सही 10 अंकों का भारतीय मोबाइल नंबर लिखें।','वैध 10 अंकी भारतीय मोबाईल क्रमांक लिहा.']);
+ if(!/[\p{L}\p{N}]/u.test(building))return warn('building',['Enter your building name.','इमारत का नाम लिखें।','इमारतीचे नाव लिहा.']);
+ if(!/[\p{L}\p{N}]/u.test(flat))return warn('flat',['Enter your flat number.','फ़्लैट नंबर लिखें।','फ्लॅट क्रमांक लिहा.']);
+ picker.disabled=submit.disabled=true;submit.textContent=['Opening menu…','मेन्यू खुल रहा है…','मेनू उघडत आहे…'][index];form.setAttribute('aria-busy','true');
  try{
- const response=await fetch('/menu',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mobile:phone,marketing:data.has('marketing'),website:String(data.get('website')||'')})});
- const result=await response.json();
- if(!response.ok||!result.ok)throw new Error(result.message||'We could not save your details. Please try again.');
- document.getElementById('entry').hidden=true;document.getElementById('success').hidden=false;
- location.assign('/menu/pdf');
- }catch(err){error.textContent=err.message||'Please check your internet connection and try again.';submit.disabled=false;submit.textContent='View Menu';form.removeAttribute('aria-busy')}
+  const response=await fetch('/menu',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mobile:phone,building,flat,language,marketing:data.has('marketing'),website:data.get('website')})});
+  const result=await response.json();
+  if(!response.ok||!result.ok||result.pdf!=='/menu/pdf?lang='+language)throw Error();
+  document.getElementById('entry').hidden=true;document.getElementById('success').hidden=false;
+  location.assign(result.pdf);
+ }catch{
+  picker.disabled=submit.disabled=false;form.removeAttribute('aria-busy');translate();
+  error.textContent=['Could not open the menu. Please try again or ask our team for help.','मेन्यू नहीं खुल सका। फिर से कोशिश करें या हमारी टीम से मदद लें।','मेनू उघडता आला नाही. पुन्हा प्रयत्न करा किंवा आमच्या टीमची मदत घ्या.'][index];
+ }
 });
 })();
 </script></body></html>`;
