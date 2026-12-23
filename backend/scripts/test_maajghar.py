@@ -49,17 +49,23 @@ app=FastAPI();app.include_router(module.router)
 os.environ["MAAJGHAR_API_SECRET"]="local_test_only_1234567890abcdef_12345"
 c=TestClient(app)
 url="/api/maajghar/leads"; h={"X-Maajghar-Secret":os.environ["MAAJGHAR_API_SECRET"]}
-lead={"name":"Test Visitor","mobile":"9876500000","marketing":False}
+lead={"name":"Test Visitor","mobile":"9876500000","marketing":False,"building":"Tower A","flat":"A-101","language":"mr"}
+for patch in ({"flat":""},{"building":" "},{"language":"xx"}):
+    assert c.post(url,json={**lead,**patch},headers=h).status_code==422
 assert c.post(url,json=lead).status_code==403
 assert c.post(url,json={**lead,"mobile":"123"},headers=h).status_code==422
 assert c.post(url,json=lead,headers=h).json()=={"ok":True}
 assert c.post(url,json={**lead,"name":"Test Updated","marketing":True},headers=h).json()=={"ok":True}
 assert len(col.docs)==1 and col.docs["9876500000"]["name"]=="Test Updated"
+assert c.post(url,json={"name":"Test Updated","mobile":lead["mobile"],"marketing":True},headers=h).status_code==200
+assert col.docs[lead["mobile"]]["building"]=="Tower A"
+assert c.post(url,json=lead,headers=h).status_code==200
+assert c.post(url,json={**lead,"name":"Test Updated","marketing":True},headers=h).status_code==200
 assert c.get("/api/admin/maajghar-leads").status_code==401
 admin={"Authorization":"Bearer test-admin"}
 r=c.get("/api/admin/maajghar-leads",headers=admin)
 assert r.status_code==200 and r.json()["total"]==1 and r.json()["leads"][0]["marketing_consent"]==True
 r=c.get("/api/admin/maajghar-leads/export.csv",headers=admin)
-assert r.status_code==200 and "Test Updated" in r.text
+assert r.status_code==200 and "Test Updated" in r.text and "Tower A,A-101,mr" in r.text
 assert c.get("/api/admin/maajghar-leads/export.csv").status_code==401
 print("PASS: secret gate, validation, duplicate update, admin authentication, list, CSV")

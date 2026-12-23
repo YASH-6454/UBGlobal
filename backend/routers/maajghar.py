@@ -1,4 +1,5 @@
 """Maajghar event registrations — use the existing UBGlobal MongoDB connection."""
+from typing import Literal
 import csv
 import hmac
 import io
@@ -7,7 +8,7 @@ import re
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from pymongo.errors import DuplicateKeyError
 from database import get_db
 from dependencies import get_current_admin
@@ -21,6 +22,24 @@ class MaajgharLead(BaseModel):
     name: str = Field(min_length=2, max_length=100)
     mobile: str = Field(pattern=r"^[6-9][0-9]{9}$")
     marketing: bool = False
+    building: str | None = Field(default=None, min_length=1, max_length=100)
+    flat: str | None = Field(default=None, min_length=1, max_length=30)
+    language: Literal["en", "hi", "mr"] = "en"
+
+    @field_validator("building", "flat")
+    @classmethod
+    def address(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if not any(ch.isalnum() for ch in value) or any(ord(ch)<32 or ord(ch)==127 for ch in value):
+            raise ValueError("Enter a valid address")
+        return value.strip()
+
+    @model_validator(mode="after")
+    def address_pair(self):
+        if (self.building is None) != (self.flat is None):
+            raise ValueError("Provide building and flat together")
+        return self
 
     @field_validator("name")
     @classmethod
@@ -53,9 +72,11 @@ async def register_lead(lead: MaajgharLead):
     query = {"_id": lead.mobile}
     update = {
         "$setOnInsert": {"created_at": now, "mobile": lead.mobile},
-        "$set": {"name": lead.name, "marketing_consent": lead.marketing,
+        "$set": {"name": lead.name, "language": lead.language, "marketing_consent": lead.marketing,
                  "last_registered_at": now, "source": SOURCE},
     }
+    if lead.building is not None:
+        update["$set"].update({"building": lead.building, "flat": lead.flat})
     try:
         result = await col.update_one(query, update, upsert=True)
     except DuplicateKeyError:
@@ -70,10 +91,14 @@ def search_query(q: str):
         return {}
     pattern = re.escape(q)
     return {"$or": [{"name": {"$regex": pattern, "$options": "i"}},
+                    {"building": {"$regex": pattern, "$options":"i"}},
+                    {"flat": {"$regex": pattern, "$options":"i"}},
                     {"mobile": {"$regex": pattern}}]}
 
 def serialize(doc):
     return {
+        "building": doc.get("building",""), "flat": doc.get("flat",""),
+        "language": doc.get("language","en"),
         "name": doc["name"], "mobile": doc["mobile"],
         "marketing_consent": doc["marketing_consent"], "source": doc["source"],
         "created_at": doc["created_at"].replace(tzinfo=timezone.utc).isoformat(),
@@ -108,13 +133,14 @@ async def export_leads(q: str = Query("", max_length=100),
     async def rows():
         output = io.StringIO()
         writer = csv.writer(output)
-        writer.writerow(["First registration (UTC)", "Last registration (UTC)", "Name", "Mobile number", "WhatsApp consent", "Source"])
+        writer.writerow(["First registration (UTC)", "Last registration (UTC)", "Name", "Mobile number", "Building", "Flat", "Language", "WhatsApp consent", "Source"])
         yield "\ufeff" + output.getvalue()
         async for doc in query_cursor(col, search_query(q)):
             d = serialize(doc)
             output.seek(0); output.truncate(0)
             writer.writerow([d["created_at"], d["last_registered_at"], safe_csv(d["name"]),
-                             d["mobile"], "Yes" if d["marketing_consent"] else "No", d["source"]])
+                             d["mobile"], safe_csv(d["building"]), safe_csv(d["flat"]), safe_csv(d["language"]),
+                             "Yes" if d["marketing_consent"] else "No", d["source"]])
             yield output.getvalue()
     return StreamingResponse(rows(), media_type="text/csv; charset=utf-8", headers={
         "Content-Disposition": "attachment; filename=maajghar-event-leads.csv",
