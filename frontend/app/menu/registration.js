@@ -23,7 +23,7 @@ export function validate(body){
  const address=(value,max)=>typeof value==='string' && value.length<=max && !/[\x00-\x1f\x7f]/.test(value) && /[\p{L}\p{N}]/u.test(value) ? value.trim() : '';
  const building=address(body.building,100), flat=address(body.flat,30);
  const language=body.language??'en';
- if(!building||!flat||!['en','hi','mr'].includes(language))return null;
+ if(!building||building==='__other__'||!flat||!['en','hi','mr'].includes(language))return null;
  return {name,mobile,building,flat,language,marketing:body.marketing===true,source:'Maajghar event stall'};
 }
 export async function saveToDatabase(lead,env=process.env){

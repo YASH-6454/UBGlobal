@@ -18,8 +18,8 @@ h1 em{color:var(--orange);font-weight:500} .intro p{font-size:17px;max-width:450
 h2{font-family:var(--serif);font-size:31px;font-weight:600;line-height:1.17;letter-spacing:-.025em;margin:0 0 8px}
 .subtitle{margin:0 0 23px;color:var(--muted);font-size:15px}
 label.field{display:block;font-size:14px;font-weight:700;margin:16px 0 7px}
-input[type=text],input[type=tel]{width:100%;height:52px;padding:0 14px;border:1px solid #d9c5ba;border-radius:8px;color:#341821;background:#fff;font-size:16px;outline:0}
-input:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px #e2782920}
+input[type=text],input[type=tel],#building{width:100%;height:52px;padding:0 14px;border:1px solid #d9c5ba;border-radius:8px;color:#341821;background:#fff;font-size:16px;outline:0}
+input:focus-within,#building:focus{border-color:var(--orange);box-shadow:0 0 0 3px #e2782920}
 .phone{display:flex;align-items:center;position:relative}.phone span{position:absolute;left:14px;font-weight:700;font-size:15px;border-right:1px solid #e4d6cc;padding-right:12px}.phone input{padding-left:68px}
 .consent{display:flex;align-items:start;gap:10px;font-size:13px;line-height:1.5;margin:17px 0;color:var(--muted)}.consent input{accent-color:var(--orange);width:18px;height:18px;margin:1px 0 0;flex:none}
 .primary{display:flex;justify-content:center;align-items:center;text-decoration:none;border:0;border-radius:9px;background:var(--ink);color:white;font-size:16px;font-weight:700;min-height:53px;padding:14px 18px;width:100%;transition:background .2s}.primary:hover{background:#6d2534}.primary:disabled{opacity:.65;cursor:wait}
@@ -44,6 +44,11 @@ header nav a:focus-visible,#language:focus-visible{outline:2px solid var(--orang
 html:not(:lang(en)) :is(h1,h2,.kicker){letter-spacing:normal;line-height:1.35;font-family:system-ui,sans-serif}
 html:not(:lang(en)) h1 em{font-style:normal}
 @media(max-width:540px){html:not(:lang(en)) h1{font-size:clamp(23px,6.6vw,32px)}.phone input{padding-right:4px}}
+.building-select{position:relative}
+.building-select::after{content:"";position:absolute;right:18px;top:50%;width:7px;height:7px;border-right:1.8px solid var(--ink);border-bottom:1.8px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+#building{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;padding:0 42px 0 14px;cursor:pointer}
+#building:invalid{color:#786a65}
+#building option,#building optgroup{color:#341821}
 </style></head>
 <body>
 <div class="loader" id="loader" hidden aria-label="Maajghar opening animation"><video id="opening" muted playsinline preload="metadata" aria-hidden="true" src="/menu-assets/loading.mp4"></video><button class="skip" id="skip" type="button">Skip animation</button></div>
@@ -54,7 +59,8 @@ html:not(:lang(en)) h1 em{font-style:normal}
 <noscript><p class="error">Please enable JavaScript to access the menu.</p></noscript><form id="lead-form" method="post" action="/menu" novalidate>
 <label for="name" class="field">Full name</label><input id="name" name="name" type="text" placeholder="Enter your full name" autocomplete="name" maxlength="100" required>
 <label for="mobile" class="field">Mobile number</label><div class="phone"><span>+91</span><input id="mobile" name="mobile" type="tel" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel-national" maxlength="14" required></div>
-<label for="building" class="field">Building name</label><input id="building" name="building" type="text" maxlength="100" required placeholder="Enter your building name">
+<label for="building" class="field">Building name</label><div class="building-select"><select id="building" name="building" required><option id="building-placeholder" value="" disabled selected>Select your building</option><optgroup id="sector-a" label="Sector A"><option value="Hermes">Hermes</option><option value="Helios">Helios</option><option value="Melona">Melona</option><option value="Clio">Clio</option><option value="Argus">Argus</option><option value="Aura">Aura</option><option value="Aurora">Aurora</option><option value="Minerva">Minerva</option><option value="Atlas">Atlas</option></optgroup><optgroup id="sector-c" label="Sector C"><option value="Flora">Flora</option><option value="Zeus">Zeus</option><option value="Hera">Hera</option><option value="Artemis">Artemis</option><option value="Orion">Orion</option><option value="Vesta">Vesta</option><option value="Venus">Venus</option><option value="Selene">Selene</option></optgroup><option id="building-other-option" value="__other__">Other (building not listed)</option></select></div>
+<div id="other-building-wrap" hidden><label for="other-building" class="field">Enter building name</label><input id="other-building" name="otherBuilding" type="text" maxlength="100" placeholder="Type your building name" disabled></div>
 <label for="flat" class="field">Flat number</label><input id="flat" name="flat" type="text" maxlength="30" required placeholder="e.g. A-101">
 <label class="consent"><input type="checkbox" name="marketing" id="marketing"><span>I would like to receive menu updates and offers from Maajghar on WhatsApp. (Optional)</span></label>
 <div class="trap" aria-hidden="true"><label>Leave this blank<input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -86,7 +92,12 @@ const translations={
  '[for=mobile]':['मोबाइल नंबर','मोबाईल क्रमांक'],
  '#mobile@placeholder':['10 अंकों का नंबर','10 अंकी क्रमांक'],
  '[for=building]':['इमारत का नाम','इमारतीचे नाव'],
- '#building@placeholder':['इमारत का नाम लिखें','इमारतीचे नाव लिहा'],
+ '#building-placeholder':['अपनी इमारत चुनें','तुमची इमारत निवडा'],
+ '#sector-a@label':['सेक्टर A','सेक्टर A'],
+ '#sector-c@label':['सेक्टर C','सेक्टर C'],
+ '#building-other-option':['अन्य (इमारत सूची में नहीं है)','इतर (इमारत यादीत नाही)'],
+ '[for=other-building]':['इमारत का नाम लिखें','इमारतीचे नाव लिहा'],
+ '#other-building@placeholder':['अपनी इमारत का नाम लिखें','तुमच्या इमारतीचे नाव लिहा'],
  '[for=flat]':['फ़्लैट नंबर','फ्लॅट क्रमांक'],
  '#flat@placeholder':['जैसे A-101','उदा. A-101'],
  '.consent span':['मुझे WhatsApp पर माझघर के मेन्यू और ऑफ़र की जानकारी चाहिए। (वैकल्पिक)','मला WhatsApp वर माझघरच्या मेनूतील बदल आणि ऑफर यांची माहिती हवी आहे. (ऐच्छिक)'],
@@ -117,6 +128,14 @@ function translate(){
 }
 picker.addEventListener('change',translate);
 form.addEventListener('input',()=>{error.textContent=''});
+const buildingPicker=document.getElementById('building'),otherBuilding=document.getElementById('other-building'),otherWrap=document.getElementById('other-building-wrap');
+function syncOtherBuilding(){
+ const other=buildingPicker.value==='__other__';
+ otherWrap.hidden=!other;otherBuilding.disabled=!other;otherBuilding.required=other;
+}
+buildingPicker.addEventListener('change',()=>{syncOtherBuilding();if(!otherWrap.hidden)otherBuilding.focus()});
+window.addEventListener('pageshow',syncOtherBuilding);
+syncOtherBuilding();
 window.addEventListener('pageshow',()=>{picker.disabled=false;submit.disabled=false;translate()});
 function cleanPhone(v){
  const d=v.replace(/[०-९]/g,n=>String(n.charCodeAt(0)-2406)).replace(/\D/g,'');
@@ -128,10 +147,12 @@ form.addEventListener('submit',async(e)=>{
  e.preventDefault();error.textContent='';
  if(submit.disabled)return;
  const data=new FormData(form),name=data.get('name').trim(),phone=cleanPhone(data.get('mobile'));
- const building=data.get('building').trim(),flat=data.get('flat').trim(),language=picker.value;
+ const selected=String(data.get('building')||'');
+ const building=String(selected==='__other__'?data.get('otherBuilding')||'':selected).trim(),flat=String(data.get('flat')||'').trim(),language=picker.value;
  if(name.length<2||!/[\p{L}]/u.test(name))return warn('name',['Enter your full name.','अपना पूरा नाम लिखें।','तुमचे पूर्ण नाव लिहा.']);
  if(!/^[6-9]\d{9}$/.test(phone))return warn('mobile',['Enter a valid 10-digit Indian mobile number.','सही 10 अंकों का भारतीय मोबाइल नंबर लिखें।','वैध 10 अंकी भारतीय मोबाईल क्रमांक लिहा.']);
- if(!/[\p{L}\p{N}]/u.test(building))return warn('building',['Enter your building name.','इमारत का नाम लिखें।','इमारतीचे नाव लिहा.']);
+ if(!selected)return warn('building',['Select your building.','अपनी इमारत चुनें।','तुमची इमारत निवडा.']);
+ if(!/[\p{L}\p{N}]/u.test(building))return warn('other-building',['Enter your building name.','अपनी इमारत का नाम लिखें।','तुमच्या इमारतीचे नाव लिहा.']);
  if(!/[\p{L}\p{N}]/u.test(flat))return warn('flat',['Enter your flat number.','फ़्लैट नंबर लिखें।','फ्लॅट क्रमांक लिहा.']);
  picker.disabled=submit.disabled=true;submit.textContent=['Opening menu…','मेन्यू खुल रहा है…','मेनू उघडत आहे…'][index];form.setAttribute('aria-busy','true');
  try{
