@@ -30,15 +30,24 @@ footer{border-top:1px solid var(--line);display:flex;justify-content:space-betwe
 .loader{position:fixed;inset:0;z-index:1000;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .3s}.loader[hidden]{display:none!important}.loader video{width:min(100vw,1024px);height:auto;max-height:80vh;background:white}.skip{position:absolute;bottom:max(30px,env(safe-area-inset-bottom));right:24px;color:#6e5143;background:#fff;border:1px solid #e7d9d0;padding:10px 16px;border-radius:30px;font-size:14px}
 @media(max-width:780px){.shell{padding:15px 19px 0}header{padding:0 0 13px}.brand{width:117px}header a{font-size:13px}main{display:flex;flex-direction:column;gap:22px;align-items:stretch;min-height:auto;padding:24px 0 25px}.intro{padding:0 106px 0 0;min-height:126px}.kicker{font-size:10px;letter-spacing:.11em;white-space:normal}h1{font-size:clamp(31px,7.8vw,43px);margin:8px 0 10px}.intro p{font-size:13px;line-height:1.45;margin:0}.food{position:absolute;right:-1px;top:23px;width:105px;min-height:0;margin:0}.food img{width:115px;max-width:100%}.formcard{max-width:none;padding:24px 20px;border-radius:19px}.formcard:before{margin-bottom:15px}h2{font-size:26px}.subtitle{font-size:14px;margin-bottom:18px}footer{align-items:start;padding:15px 0 22px;line-height:1.5}.note{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.loader{display:none!important}}
-header nav{display:flex;align-items:center;gap:18px}
-#language{font:inherit;font-size:16px;padding:8px 10px;background:#fff;color:var(--ink);border:1px solid #d9c5ba;border-radius:8px;min-height:44px;cursor:pointer}
+header{gap:12px}
+header nav{display:flex;align-items:center;justify-content:flex-end;gap:16px;flex:0 0 auto}
+header nav a{font-size:14px;font-weight:600;white-space:nowrap;min-height:40px}
+header nav a:focus-visible,#language:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.language-control{display:inline-flex;align-items:center;position:relative}
+.language-control::after{content:"";position:absolute;right:12px;width:6px;height:6px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-2px) rotate(45deg);pointer-events:none}
+#language{appearance:none;-webkit-appearance:none;display:block;font:inherit;font-size:14px;font-weight:600;line-height:1.25;padding:10px 29px 10px 12px;background:#fffdf9;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;min-width:100px;cursor:pointer}
+#language:hover{border-color:#ceae96}
+#language:disabled{opacity:.65;cursor:wait}
+@media(max-width:780px){header nav{gap:12px}header nav a{font-size:13px}#language{font-size:13px;min-width:94px;padding:10px 25px 10px 10px;min-height:40px}.language-control::after{right:11px}}
+@media(max-width:365px){.brand{width:92px}header{gap:8px}header nav{gap:7px}header nav a{font-size:12px}#language{min-width:82px;font-size:12px;padding-left:9px;padding-right:23px}.language-control::after{right:10px}}
 html:not(:lang(en)) :is(h1,h2,.kicker){letter-spacing:normal;line-height:1.35;font-family:system-ui,sans-serif}
 html:not(:lang(en)) h1 em{font-style:normal}
-@media(max-width:540px){header nav{flex-direction:column-reverse;gap:4px;align-items:end}html:not(:lang(en)) h1{font-size:clamp(23px,6.6vw,32px)}.phone input{padding-right:4px}}
+@media(max-width:540px){html:not(:lang(en)) h1{font-size:clamp(23px,6.6vw,32px)}.phone input{padding-right:4px}}
 </style></head>
 <body>
 <div class="loader" id="loader" hidden aria-label="Maajghar opening animation"><video id="opening" muted playsinline preload="metadata" aria-hidden="true" src="/menu-assets/loading.mp4"></video><button class="skip" id="skip" type="button">Skip animation</button></div>
-<div class="shell"><header><img class="brand" src="/menu-assets/logo.webp" alt="Maajghar — Traditional Food Culture of Bharat"><nav><a href="https://www.maajghar.com/" target="_blank" rel="noopener noreferrer">Visit website</a><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="mr" lang="mr">मराठी</option></select></nav></header>
+<div class="shell"><header><img class="brand" src="/menu-assets/logo.webp" alt="Maajghar — Traditional Food Culture of Bharat"><nav><a href="https://www.maajghar.com/" target="_blank" rel="noopener noreferrer">Visit website</a><span class="language-control"><select id="language" aria-label="Language"><option value="en" lang="en">English</option><option value="hi" lang="hi">हिन्दी</option><option value="mr" lang="mr">मराठी</option></select></span></nav></header>
 <main><section class="intro"><div class="kicker">Tiffin subscription menu</div><h1><span>Fresh food.</span><br><em>Just like home.</em></h1><p>Discover Maajghar’s daily tiffins, subscription plans and fresh salads.</p><div class="food"><img src="/menu-assets/tiffin.webp" alt="Maajghar tiffin with rice, roti, vegetables, dal and salad"></div></section>
 <section class="formcard" aria-labelledby="form-title">
 <div id="entry"><h2 id="form-title">Explore our menu</h2><p class="subtitle">Enter your name, mobile number, building and flat number to view the full menu.</p>
